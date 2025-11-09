@@ -1,0 +1,49 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+
+contract StudentData {
+    struct Student {
+        uint256 studentId;
+        string name;
+        uint256 age;
+    }
+
+    Student[] public studentRecords;
+
+    uint256 private nextStudentId = 1001;
+
+    event StudentAdded(uint256 studentId, string name, address indexed creator);
+    event FallbackTriggered(address indexed sender, uint256 value);
+
+    function addStudent(string memory _name, uint256 _age) public {
+        require(bytes(_name).length > 0, "Name cannot be empty.");
+        require(_age >= 16, "Student must be at least 16.");
+
+        studentRecords.push(Student({
+            studentId: nextStudentId,
+            name: _name,
+            age: _age
+        }));
+
+        emit StudentAdded(nextStudentId, _name, msg.sender);
+        nextStudentId++;
+    }
+
+    function getStudentByIndex(uint256 _index) public view returns (
+        uint256,
+        string memory,
+        uint256
+    ) {
+        require(_index < studentRecords.length, "Index out of bounds.");
+        Student storage student = studentRecords[_index];
+        return (student.studentId, student.name, student.age);
+    }
+
+    function getTotalStudents() public view returns (uint256) {
+        return studentRecords.length;
+    }
+
+    fallback() external payable {
+        emit FallbackTriggered(msg.sender, msg.value);
+    }
+}
